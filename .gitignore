@@ -1,0 +1,6 @@
+results/
+*.keras
+app/
+models/
+requi.txt
+theFast100.csv

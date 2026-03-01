@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client-deployment2-1
+  labels:
+    app: client2-1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client2-1
+  template:
+    metadata:
+      labels:
+        app: client2-1
+    spec:
+      nodeName: minikube-m03
+      imagePullSecrets:
+      - name: my-registry-key
+      containers:
+        - name: client2-1
+          image: abdellahimrabet/code:firstChart-client2-1
+          ports:
+            - containerPort: 3007
+          imagePullPolicy: IfNotPresent
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: client-service2-1
+spec:
+  selector:
+    app: client2-1
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 3007
+      targetPort: 3007

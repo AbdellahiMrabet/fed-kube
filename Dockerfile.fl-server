@@ -1,0 +1,29 @@
+FROM tensorflow/tensorflow
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements (same as client + flask)
+COPY requirements.txt .
+RUN pip install --ignore-installed --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY fl_server_.py .
+
+# Create directories for models and logs
+RUN mkdir -p /app/models /app/logs
+
+# Environment variables
+ENV PYTHONUNBUFFERED=1
+ENV SERVER_PORT=5000
+ENV MIN_CLIENTS=2
+ENV ROUNDS=100
+ENV AGGREGATION_METHOD=fedavg
+
+EXPOSE 5000
+
+CMD ["python", "fl_server_.py"]

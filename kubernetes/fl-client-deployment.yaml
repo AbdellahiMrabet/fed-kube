@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fl-client-0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fl-client
+      client-id: cluster2
+  template:
+    metadata:
+      labels:
+        app: fl-client
+        client-id: cluster2
+    spec:
+      nodeName: k3d-cluster2-server-0
+      serviceAccountName: mysa-admin-sa
+      containers:
+      - name: fl-client
+        image: abdellahimrabet/code:fl-client
+        env:
+        - name: CLIENT_ID
+          value: "2"
+        - name: FL_SERVER_URL
+          value: "http://172.18.0.5:5000"
+        - name: DATA_PATH
+          value: "/app/local_data"
+        - name: EPOCHS_PER_ROUND
+          value: "3"
+        - name: BATCH_SIZE
+          value: "32"
+        - name: LEARNING_RATE
+          value: "0.01"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: local-data
+          mountPath: /app/local_data
+      volumes:
+      - name: local-data
+        emptyDir: {}

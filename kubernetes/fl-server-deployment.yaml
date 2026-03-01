@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fl-server-service
+spec:
+  selector:
+    app: fl-server
+  ports:
+  - protocol: TCP
+    port: 5000
+    targetPort: 5000
+  type: LoadBalancer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fl-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fl-server
+  template:
+    metadata:
+      labels:
+        app: fl-server
+    spec:
+      nodeName: k3d-cluster3-server-0
+      containers:
+      - name: fl-server
+        image: abdellahimrabet/code:fl-server
+        ports:
+        - containerPort: 5000
+        env:
+        - name: FL_MODE
+          value: "server"
+        - name: MIN_CLIENTS
+          value: "2"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 15
+          periodSeconds: 20
